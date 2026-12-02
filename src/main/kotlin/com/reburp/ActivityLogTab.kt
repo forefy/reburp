@@ -53,7 +53,7 @@ data class LogEntry(
 )
 
 private class LogTableModel : AbstractTableModel() {
-    private val cols    = arrayOf("#", "Time", "Method", "Status", "ms", "Host", "Path", "AI Notes")
+    private val cols    = arrayOf("#", "Time", "Method", "Status", "ms", "Host", "Path", "Regex Matches")
     private val entries = mutableListOf<LogEntry>()
 
     fun add(entry: LogEntry) {
@@ -266,7 +266,7 @@ class ActivityLogTab(private val api: MontoyaApi) {
         }
         cm.getColumn(4).cellRenderer = msRenderer
 
-        // AI Notes column - auto-generated, read-only, italic when empty
+        // Regex Matches column - auto-generated, read-only, italic when empty
         val notesRenderer = object : DefaultTableCellRenderer() {
             override fun getTableCellRendererComponent(
                 tbl: JTable, value: Any?, sel: Boolean, foc: Boolean, row: Int, col: Int
@@ -700,7 +700,7 @@ class ActivityLogTab(private val api: MontoyaApi) {
 
     // ── public API ────────────────────────────────────────────────────────────
 
-    // ── AI notes - see AiNotes.kt ─────────────────────────────────────────────
+    // ── Regex matches - see RegexMatches.kt ───────────────────────────────────
 
     fun log(
         method: String, path: String, status: Int, durationMs: Long,
@@ -716,7 +716,7 @@ class ActivityLogTab(private val api: MontoyaApi) {
             if (forcedNotes != null) return@run arrayOf(method, path, status, forcedNotes)
             val resp = try { Json.parseToJsonElement(responseBody).jsonObject } catch (_: Exception) { null }
             val targetStatus  = resp?.get("status")?.jsonPrimitive?.intOrNull
-            val targetNotes   = resp?.get("ai_notes")?.jsonPrimitive?.contentOrNull
+            val targetNotes   = resp?.get("regex_matches")?.jsonPrimitive?.contentOrNull
             if (targetStatus != null) {
                 val req = try { Json.parseToJsonElement(requestBody).jsonObject } catch (_: Exception) { null }
                 val tMethod = req?.get("method")?.jsonPrimitive?.contentOrNull ?: method
