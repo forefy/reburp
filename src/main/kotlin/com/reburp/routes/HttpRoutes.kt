@@ -114,7 +114,7 @@ fun Routing.httpRoutes(api: MontoyaApi, activityLog: ActivityLogTab? = null) {
                         request   = reqStr,
                         response  = rawResp,
                         status    = httpStatus?.toInt(),
-                        ai_notes  = analyzeEntry(
+                        regex_matches = analyzeEntry(
                             method       = req.method ?: "GET",
                             path         = req.path ?: "/",
                             status       = httpStatus?.toInt() ?: 0,
@@ -570,8 +570,8 @@ fun Routing.httpRoutes(api: MontoyaApi, activityLog: ActivityLogTab? = null) {
                     val snippet = if (req.include_body_snippet) body.take(300).ifBlank { null } else null
                     // Pair body with result so we can filter on full content even without include_body_snippet
                     Pair(body, FuzzResult(word = word, path = path, status = status, length = body.length,
-                        ai_notes = notes, body_snippet = snippet))
-                }.getOrElse { Pair("", FuzzResult(word = word, path = path, status = 0, length = 0, ai_notes = "error: ${it.message}")) }
+                        regex_matches = notes, body_snippet = snippet))
+                }.getOrElse { Pair("", FuzzResult(word = word, path = path, status = 0, length = 0, regex_matches = "error: ${it.message}")) }
             }
             results.addAll(chunkResults)
         }
@@ -650,7 +650,7 @@ fun Routing.httpRoutes(api: MontoyaApi, activityLog: ActivityLogTab? = null) {
             val status = rr?.response()?.statusCode()?.toInt() ?: 0
             val body   = rr?.response()?.body()?.toString() ?: ""
             val notes  = analyzeEntry(req.method, req.path, status, rawReq, body).ifBlank { null }
-            return AuthDiffSide(status = status, body_length = body.length, ai_notes = notes)
+            return AuthDiffSide(status = status, body_length = body.length, regex_matches = notes)
         }
 
         val authed      = sendSide(req.auth_header)
@@ -695,12 +695,12 @@ fun Routing.httpRoutes(api: MontoyaApi, activityLog: ActivityLogTab? = null) {
 
             activityLog.log(req.method, req.path, authed.status, 0, "", "", "",
                 sessionId = sessionId, target = service,
-                forcedNotes = "$pocType [1/$total] Authenticated - ${authed.status} (${authed.body_length}B)${authed.ai_notes?.let { " - $it" } ?: ""}"
+                forcedNotes = "$pocType [1/$total] Authenticated - ${authed.status} (${authed.body_length}B)${authed.regex_matches?.let { " - $it" } ?: ""}"
             )
             secondUser?.let {
                 activityLog.log(req.method, req.path, it.status, 0, "", "", "",
                     sessionId = sessionId, target = service,
-                    forcedNotes = "$pocType [2/$total] Low-Priv User - ${it.status} (${it.body_length}B)${it.ai_notes?.let { n -> " - $n" } ?: ""} | $verdict"
+                    forcedNotes = "$pocType [2/$total] Low-Priv User - ${it.status} (${it.body_length}B)${it.regex_matches?.let { n -> " - $n" } ?: ""} | $verdict"
                 )
             }
             val unauthIdx = if (secondUser != null) 3 else 2

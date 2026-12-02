@@ -15,7 +15,7 @@ enum class FilterTarget(val label: String) {
     ALL_COLUMNS("All columns"),
     HOST("Host"),
     PATH("Path"),
-    NOTES("AI Notes"),
+    NOTES("Regex Matches"),
 }
 
 /** The text a row offers up for matching, given the selected fields. */
