@@ -35,7 +35,7 @@ class ActivityLogExportTest {
         val csv = exportCsv(listOf(row(entry()), row(entry(id = 2, method = "POST"))), columns)
         val lines = csv.trim().split("\r\n")
         assertEquals(3, lines.size)
-        assertEquals("#,Time,Method,Status,ms,Host,Path,AI Notes,Session", lines[0])
+        assertEquals("#,Time,Method,Status,ms,Host,Path,Regex Matches,Session", lines[0])
         assertTrue(lines[1].startsWith("1,10:00:00.000,GET,200,12,,/api/users/1"))
     }
 

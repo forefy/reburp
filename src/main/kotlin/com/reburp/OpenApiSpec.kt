@@ -3455,7 +3455,7 @@ ${extraPaths()}
           "request":           { "type": "string" },
           "response":          { "type": "string", "nullable": true },
           "status":            { "type": "integer", "nullable": true },
-          "ai_notes":          { "type": "string", "nullable": true }
+          "regex_matches":     { "type": "string", "nullable": true }
         }
       },
 
