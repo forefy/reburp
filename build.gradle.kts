@@ -11,7 +11,7 @@ plugins {
 }
 
 group = "com.reburp"
-version = "1.1.19"
+version = "1.1.20"
 
 repositories {
     mavenCentral()

@@ -72,6 +72,7 @@ grab the matching jar from [Releases](https://github.com/forefy/reburp/releases)
 
 | reburp | Minimum Burp Suite (Montoya) |
 |--------|------------------------------|
+| [1.1.20](https://github.com/forefy/reburp/releases/tag/v1.1.20) | 2026.7 |
 | [1.1.19](https://github.com/forefy/reburp/releases/tag/v1.1.19) | 2026.7 |
 | [1.1.18](https://github.com/forefy/reburp/releases/tag/v1.1.18) | 2026.7 |
 | [1.1.17](https://github.com/forefy/reburp/releases/tag/v1.1.17) | 2026.7 |
