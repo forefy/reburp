@@ -22,7 +22,7 @@ fun Routing.logRoutes(api: MontoyaApi, activityLog: ActivityLogTab) {
     // ?method=          exact match (case-insensitive)
     // ?status=          exact status code
     // ?path_contains=   substring match on path
-    // ?regex_matches_contains= substring match on regex_matches
+    // ?auto_notes_contains= substring match on auto_notes (ai_notes_contains still accepted)
     // ?session_id=      exact match on session tag
     // ?limit=           max results (default 100, max 500)
     // ?offset=          skip first N results (for pagination)
@@ -32,7 +32,7 @@ fun Routing.logRoutes(api: MontoyaApi, activityLog: ActivityLogTab) {
         val method         = p["method"]?.uppercase()
         val status         = p["status"]?.toIntOrNull()
         val pathContains   = p["path_contains"]
-        val notesContains  = p["regex_matches_contains"]
+        val notesContains  = p["auto_notes_contains"] ?: p["ai_notes_contains"]
         val sessionId      = p["session_id"]
         val limit          = (p["limit"]?.toIntOrNull() ?: 100).coerceIn(1, 500)
         val offset         = (p["offset"]?.toIntOrNull() ?: 0).coerceAtLeast(0)
@@ -59,7 +59,7 @@ fun Routing.logRoutes(api: MontoyaApi, activityLog: ActivityLogTab) {
                     path       = e.path,
                     status     = e.status,
                     duration_ms= e.durationMs,
-                    regex_matches = e.notes,
+                    auto_notes = e.notes,
                     session_id = e.sessionId
                 )
             }
