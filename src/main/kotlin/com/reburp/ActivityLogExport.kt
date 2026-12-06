@@ -17,7 +17,7 @@ enum class LogColumn(val title: String, val value: (LogEntry) -> String) {
     MS("ms",       { it.durationMs.toString() }),
     HOST("Host",   { it.host }),
     PATH("Path",   { it.path }),
-    NOTES("Regex Matches", { it.notes }),
+    NOTES("Auto Notes", { it.notes }),
     SESSION("Session", { it.sessionId ?: "" }),
 }
 
