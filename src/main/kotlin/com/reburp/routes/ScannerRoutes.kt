@@ -115,7 +115,7 @@ fun Routing.scannerRoutes(api: MontoyaApi) {
                 }
                 val id = UUID.randomUUID().toString().take(8)
                 scannerTasks[id] = audit
-                call.respond(ScanTaskDto(id, audit.statusMessage(), audit.requestCount(), audit.errorCount(), audit.issues().size))
+                call.respond(ScanTaskDto(id, audit.statusMessage(), audit.requestCount(), audit.errorCount(), runCatching { audit.issues().size }.getOrNull()))
             }.onFailure { call.respond(HttpStatusCode.BadRequest, ErrorResponse(it.message ?: "Error")) }
         }
 
@@ -139,7 +139,7 @@ fun Routing.scannerRoutes(api: MontoyaApi) {
                 }
                 val id = UUID.randomUUID().toString().take(8)
                 scannerTasks[id] = audit
-                call.respond(ScanTaskDto(id, audit.statusMessage(), audit.requestCount(), audit.errorCount(), audit.issues().size))
+                call.respond(ScanTaskDto(id, audit.statusMessage(), audit.requestCount(), audit.errorCount(), runCatching { audit.issues().size }.getOrNull()))
             }.onFailure { call.respond(HttpStatusCode.BadRequest, ErrorResponse(it.message ?: "Error")) }
         }
 
@@ -159,10 +159,21 @@ fun Routing.scannerRoutes(api: MontoyaApi) {
                     ?: return@post call.respond(HttpStatusCode.BadRequest, invalidAuditConfiguration("configuration", req.configuration))
                 val auditConfig = AuditConfiguration.auditConfiguration(builtIn)
                 val audit = api.scanner().startAudit(auditConfig)
-                audit.addRequest(item.request())
                 val id = UUID.randomUUID().toString().take(8)
                 scannerTasks[id] = audit
-                call.respond(ScanTaskDto(id, audit.statusMessage(), audit.requestCount(), audit.errorCount(), audit.issues().size))
+                val request = runCatching { item.request() }.getOrElse {
+                    return@post call.respond(HttpStatusCode.InternalServerError,
+                        ErrorResponse("Audit $id started, but reading the history request failed: ${it.message}"))
+                }
+                runCatching { audit.addRequest(request) }.getOrElse {
+                    return@post call.respond(HttpStatusCode.InternalServerError,
+                        ErrorResponse("Audit $id started, but addRequest failed: ${it.message}"))
+                }
+                val status = runCatching { audit.statusMessage() }.getOrElse { "started (status unavailable: ${it.message})" }
+                val requests = runCatching { audit.requestCount() }.getOrDefault(0)
+                val errors = runCatching { audit.errorCount() }.getOrDefault(0)
+                val issues = runCatching { audit.issues().size }.getOrNull()
+                call.respond(ScanTaskDto(id, status, requests, errors, issues))
             }.onFailure { call.respond(HttpStatusCode.InternalServerError, ErrorResponse(it.message ?: "Error")) }
         }
 
@@ -197,7 +208,7 @@ fun Routing.scannerRoutes(api: MontoyaApi) {
             val id = call.parameters["id"]!!
             val task = scannerTasks[id]
                 ?: return@get call.respond(HttpStatusCode.NotFound, ErrorResponse("Task not found: $id"))
-            val issueCount = (task as? Audit)?.issues()?.size
+            val issueCount = (task as? Audit)?.let { runCatching { it.issues().size }.getOrNull() }
             call.respond(ScanTaskDto(id, task.statusMessage(), task.requestCount(), task.errorCount(), issueCount))
         }
 
