@@ -654,7 +654,7 @@ def exercise_everything(c, args):
             time.sleep(2)
             c.check("delete the audit task", "DELETE", f"/api/scanner/tasks/{tid}")
         crawl = c.check("start a crawl", "POST", "/api/scanner/crawl",
-                        {"seed_urls": [f"https://{host}/"]}, verify=has("id"), tolerate=(403, 501))
+                        {"seed_urls": [f"https://{host}/"]}, verify=has("id"), tolerate=(403,))
         if crawl:
             c.check("delete the crawl straight away", "DELETE", f"/api/scanner/tasks/{crawl['id']}")
 
