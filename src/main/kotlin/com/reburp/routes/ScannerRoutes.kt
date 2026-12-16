@@ -184,21 +184,22 @@ fun Routing.scannerRoutes(api: MontoyaApi) {
             val req = runCatching { call.receive<StartCrawlRequest>() }.getOrElse {
                 return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse(it.message ?: "Bad request body"))
             }
-            runCatching {
-                val crawl = api.scanner().startCrawl(
-                    CrawlConfiguration.crawlConfiguration(*req.seed_urls.toTypedArray())
-                )
-                val id = UUID.randomUUID().toString().take(8)
-                scannerTasks[id] = crawl
-                call.respond(ScanTaskDto(id, crawl.statusMessage(), crawl.requestCount(), crawl.errorCount(), null))
-            }.onFailure {
+            val crawl = runCatching {
+                api.scanner().startCrawl(CrawlConfiguration.crawlConfiguration(*req.seed_urls.toTypedArray()))
+            }.getOrElse {
                 // Burp 2026.11 still answers Montoya's startCrawl with "Not yet implemented",
                 // which used to come back as a 400 as if the request were at fault.
-                if (it is UnsupportedOperationException) call.respond(HttpStatusCode.NotImplemented, ErrorResponse(
+                return@post if (it is UnsupportedOperationException) call.respond(HttpStatusCode.NotImplemented, ErrorResponse(
                     "This Burp version does not implement crawling through the extension API (${it.message}). " +
                     "Start the crawl from Burp's Dashboard, or audit known requests with POST /api/scanner/audit/mode."))
                 else call.respond(HttpStatusCode.BadRequest, ErrorResponse(it.message ?: "Error"))
             }
+            val id = UUID.randomUUID().toString().take(8)
+            scannerTasks[id] = crawl
+            val status = runCatching { crawl.statusMessage() }.getOrElse { "started (status unavailable: ${it.message})" }
+            val requests = runCatching { crawl.requestCount() }.getOrDefault(0)
+            val errors = runCatching { crawl.errorCount() }.getOrDefault(0)
+            call.respond(ScanTaskDto(id, status, requests, errors, null))
         }
 
         // ── Task status ───────────────────────────────────────────────────────
@@ -209,7 +210,10 @@ fun Routing.scannerRoutes(api: MontoyaApi) {
             val task = scannerTasks[id]
                 ?: return@get call.respond(HttpStatusCode.NotFound, ErrorResponse("Task not found: $id"))
             val issueCount = (task as? Audit)?.let { runCatching { it.issues().size }.getOrNull() }
-            call.respond(ScanTaskDto(id, task.statusMessage(), task.requestCount(), task.errorCount(), issueCount))
+            val status = runCatching { task.statusMessage() }.getOrElse { "status unavailable: ${it.message}" }
+            val requests = runCatching { task.requestCount() }.getOrDefault(0)
+            val errors = runCatching { task.errorCount() }.getOrDefault(0)
+            call.respond(ScanTaskDto(id, status, requests, errors, issueCount))
         }
 
         // ── Delete task ───────────────────────────────────────────────────────

@@ -1306,7 +1306,7 @@ fun openApiJson(): String = """
       "post": {
         "tags": ["Scanner"],
         "summary": "Start crawl (Pro only)",
-        "description": "**[Montoya API]** Starts a Burp crawl task with the provided seed URLs. Requires Burp Suite Professional.",
+        "description": "**[Montoya API]** Starts a Burp crawl task with the provided seed URLs. Returns a task ID even when Burp cannot report crawl status through Montoya. Requires Burp Suite Professional.",
         "operationId": "startCrawl",
         "x-api-source": "montoya",
         "requestBody": {
@@ -1319,7 +1319,6 @@ fun openApiJson(): String = """
           }
         },
         "responses": {
-          "501": { "description": "This Burp version does not implement crawling through the Montoya API (Burp 2026.11 answers 'Not yet implemented')", "content": { "application/json": { "schema": { "${'$'}ref": "#/components/schemas/ErrorResponse" } } } },
           "200": {
             "description": "Crawl task created",
             "content": {
