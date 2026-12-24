@@ -17,7 +17,7 @@ fun ProxyHttpRequestResponse.toDto(includeBody: Boolean = true): HttpEntryDto {
         status = res?.statusCode()?.toInt(),
         request_length = runCatching { req?.toByteArray()?.length() }.getOrNull() ?: 0,
         response_length = runCatching { res?.toByteArray()?.length() }.getOrNull() ?: 0,
-        notes = runCatching { annotations().notes() }.getOrElse { "" },
+        notes = runCatching { annotations().notes() }.getOrNull().orEmpty(),
         highlight = runCatching { annotations().highlightColor().name }.getOrNull(),
         request = if (includeBody) req?.toString() else null,
         response = if (includeBody) res?.toString() else null
@@ -60,7 +60,7 @@ fun ProxyHttpRequestResponse.toProxyEntryDto(includeBody: Boolean = true, maxBod
         timing_ms = timing?.timeBetweenRequestSentAndEndOfResponse()?.toMillis(),
         request_length = runCatching { req?.toByteArray()?.length() }.getOrNull() ?: 0,
         response_length = runCatching { res?.toByteArray()?.length() }.getOrNull() ?: 0,
-        notes = runCatching { annotations().notes() }.getOrElse { "" },
+        notes = runCatching { annotations().notes() }.getOrNull().orEmpty(),
         highlight = runCatching { annotations().highlightColor().name }.getOrNull(),
         request = if (includeBody) capMessage(req?.toString(), maxBody) else null,
         response = if (includeBody) capMessage(res?.toString(), maxBody) else null,
@@ -81,7 +81,7 @@ fun burp.api.montoya.http.message.HttpRequestResponse.toDto(includeBody: Boolean
         status = res?.statusCode()?.toInt(),
         request_length = runCatching { req?.toByteArray()?.length() }.getOrNull() ?: 0,
         response_length = runCatching { res?.toByteArray()?.length() }.getOrNull() ?: 0,
-        notes = runCatching { annotations().notes() }.getOrElse { "" },
+        notes = runCatching { annotations().notes() }.getOrNull().orEmpty(),
         highlight = null,
         request = if (includeBody) req?.toString() else null,
         response = if (includeBody) res?.toString() else null
@@ -94,7 +94,7 @@ fun ProxyWebSocketMessage.toDto(): WsEntryDto {
     return WsEntryDto(
         direction = runCatching { direction().name }.getOrElse { "UNKNOWN" },
         payload = original,
-        notes = runCatching { annotations().notes() }.getOrElse { "" },
+        notes = runCatching { annotations().notes() }.getOrNull().orEmpty(),
         websocket_id = runCatching { webSocketId() }.getOrNull(),
         // Only surfaced when Burp's rules actually changed the frame, so callers can tell
         // an edited message from an untouched one without comparing strings themselves.
