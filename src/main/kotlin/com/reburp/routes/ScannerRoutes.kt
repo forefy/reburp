@@ -73,7 +73,7 @@ fun Routing.scannerRoutes(api: MontoyaApi) {
                 val result = issues.drop(offset).take(limit).map { issue ->
                     val def = runCatching { issue.definition() }.getOrNull()
                     val flaggedRequests = if (includeRequests) {
-                        runCatching { issue.requestResponses().map { it.toDto(includeBody) } }.getOrElse { emptyList() }
+                        issue.requestResponses().map { it.toDto(includeBody) }
                     } else emptyList()
                     ScanIssueFull(
                         name             = issue.name(),
