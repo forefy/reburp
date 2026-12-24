@@ -3934,10 +3934,10 @@ ${extraPaths()}
           "remediation_background": { "type": "string",  "nullable": true, "description": "Remediation background" },
           "typical_severity":       { "type": "string",  "nullable": true, "description": "Typical severity for this issue class" },
           "target_host":            { "type": "string",  "nullable": true, "description": "Target hostname (overrides base_url host)" },
-          "target_port":            { "type": "integer", "default": 443 },
-          "target_use_https":       { "type": "boolean", "default": true },
+          "target_port":            { "type": "integer", "minimum": 1, "maximum": 65535, "description": "Overrides the base URL port. Defaults to its explicit port or the standard port for the selected scheme." },
+          "target_use_https":       { "type": "boolean", "description": "Overrides the base URL scheme for attached evidence." },
           "http_request":           { "type": "string",  "nullable": true, "description": "Raw HTTP request to attach to the issue" },
-          "http_response":          { "type": "string",  "nullable": true, "description": "Raw HTTP response to attach to the issue" }
+          "http_response":          { "type": "string",  "nullable": true, "description": "Raw HTTP response to attach to the issue. Requires http_request." }
         }
       },
 

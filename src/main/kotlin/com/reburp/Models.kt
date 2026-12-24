@@ -318,8 +318,8 @@ data class CreateIssueRequest(
     val remediation_background: String? = null,
     val typical_severity: String? = null,
     val target_host: String? = null,
-    val target_port: Int = 443,
-    val target_use_https: Boolean = true,
+    val target_port: Int? = null,
+    val target_use_https: Boolean? = null,
     val http_request: String? = null,
     val http_response: String? = null
 )
